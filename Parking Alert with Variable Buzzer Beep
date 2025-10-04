@@ -1,0 +1,54 @@
+#define trigPin 9
+#define echoPin 10
+#define buzzer 8
+
+long duration;
+int distance;
+
+void setup() {
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(buzzer, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Trigger the ultrasonic pulse
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  // Read echo
+  duration = pulseIn(echoPin, HIGH);
+
+  // Convert time to distance in cm
+  distance = duration * 0.034 / 2;
+
+  // Print distance
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  if (distance > 0 && distance < 100) { // Only work within 1 meter
+    int beepDelay;
+
+    if (distance < 15) {
+      beepDelay = 100;   // Very fast beep
+    } else if (distance < 30) {
+      beepDelay = 200;   // Fast beep
+    } else if (distance < 60) {
+      beepDelay = 400;   // Medium beep
+    } else {
+      beepDelay = 700;   // Slow beep
+    }
+
+    digitalWrite(buzzer, HIGH);
+    delay(100);              // Beep duration
+    digitalWrite(buzzer, LOW);
+    delay(beepDelay);        // Delay depends on distance
+  } else {
+    digitalWrite(buzzer, LOW); // No beep if far away
+  }
+}
